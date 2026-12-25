@@ -64,6 +64,7 @@ migrations were recorded, so they appear only in the test fixture
 
 `supabase/tests/run.sh` applies everything to a throwaway Docker database and
 checks who can read and write what.
+
 ## Orders
 
 Checkout saves an `abandoned` order once a phone number is typed, and turns it
