@@ -25,3 +25,4 @@ for file in migrations/*.sql; do
 done
 sql postgres < tests/access_rules.sql | grep 'Access rules OK'
 sql postgres < tests/admin_products.sql | grep 'Admin products OK'
+sql postgres < tests/save_checkout.sql | grep 'Checkout saving OK'

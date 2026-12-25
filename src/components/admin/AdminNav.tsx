@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils"
 const NAV_ITEMS = [
   { href: "/admin", label: "Vue d'ensemble" },
   { href: "/admin/products", label: "Produits" },
+  { href: "/admin/orders", label: "Commandes" },
 ]
 
 export function AdminNav() {

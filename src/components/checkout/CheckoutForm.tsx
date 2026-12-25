@@ -7,6 +7,8 @@ import { Label } from "@/components/ui/label"
 import { Button } from "@/components/ui/button"
 import { MapPin, Phone, User, Crosshair } from "lucide-react"
 import { readCart } from "@/lib/cart"
+import { checkoutSession, markCheckoutSubmitted } from "@/lib/checkout/session"
+import { useCheckoutDraft } from "@/components/checkout/useCheckoutDraft"
 
 export function CheckoutForm({ currency = "USD" }: { currency?: string }) {
   const [fullName, setFullName] = useState("")
@@ -15,6 +17,8 @@ export function CheckoutForm({ currency = "USD" }: { currency?: string }) {
   const [busy, setBusy] = useState(false)
   const [gpsLoading, setGpsLoading] = useState(false)
   const [gpsError, setGpsError] = useState<string>("")
+
+  const draft = useCheckoutDraft({ fullName, whatsappNumber: phone, address }, currency)
 
   const canSubmit = useMemo(() => {
     const items = readCart().items
@@ -70,8 +74,10 @@ export function CheckoutForm({ currency = "USD" }: { currency?: string }) {
 
   const submit = async () => {
     setBusy(true)
+    draft.pause()
     try {
       const items = readCart().items
+      const { token } = checkoutSession(items)
       const payload = {
         fullName,
         whatsappNumber: phone,
@@ -83,7 +89,7 @@ export function CheckoutForm({ currency = "USD" }: { currency?: string }) {
         headers: {
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({ items, payload, currency })
+        body: JSON.stringify({ token, items, payload, currency })
       })
       
       if (!response.ok) {
@@ -93,12 +99,14 @@ export function CheckoutForm({ currency = "USD" }: { currency?: string }) {
       
       const data = await response.json()
       if (data.url) {
+        markCheckoutSubmitted(token, items)
         window.open(data.url, "_blank", "noopener,noreferrer")
       }
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : "Erreur inconnue"
       alert("Erreur: " + msg)
     } finally {
+      draft.resume()
       setBusy(false)
     }
   }
@@ -108,6 +116,10 @@ export function CheckoutForm({ currency = "USD" }: { currency?: string }) {
       <div>
         <div className="text-xl font-extrabold text-white">Où livrer ?</div>
         <div className="mt-1 text-sm font-semibold text-white/55">Nous organiserons la livraison via WhatsApp.</div>
+        <p className="mt-3 text-xs leading-relaxed text-white/55">
+          Vos coordonnées et votre panier sont enregistrés pendant la saisie, même si vous n&apos;envoyez pas la
+          commande. Nous les utilisons pour traiter votre commande et vous recontacter à son sujet.
+        </p>
       </div>
 
       <div className="mt-6 space-y-5">
