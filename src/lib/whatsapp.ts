@@ -1,4 +1,4 @@
-import type { CartItem } from "./cart"
+import { cartSubtotalCents, deliveryFeeCents, type CartItem } from "./cart"
 import { formatMoney } from "./utils"
 
 export type CheckoutPayload = {
@@ -20,9 +20,12 @@ export function buildWhatsAppMessage(items: CartItem[], currency: string, payloa
       `${idx + 1}) ${it.name} — ${it.variantLabel}${flavorText} x${it.qty} = ${formatMoney(itemTotal, currency)}`
     )
   })
-  const total = items.reduce((s, it) => s + it.unitPriceCents * it.qty, 0)
+  const subtotal = cartSubtotalCents({ items })
+  const delivery = deliveryFeeCents(subtotal)
   lines.push("")
-  lines.push(`Total: ${formatMoney(total, currency)}`)
+  lines.push(`Subtotal: ${formatMoney(subtotal, currency)}`)
+  lines.push(`Delivery: ${delivery === 0 ? "Free" : formatMoney(delivery, currency)}`)
+  lines.push(`Total: ${formatMoney(subtotal + delivery, currency)}`)
   lines.push("")
   lines.push(`Name: ${payload.fullName}`)
   lines.push(`WhatsApp: ${payload.whatsappNumber}`)

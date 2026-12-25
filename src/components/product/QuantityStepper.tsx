@@ -4,7 +4,7 @@ import { useCallback, useMemo, useState } from "react"
 import { Minus, Plus, ShoppingCart } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
-import { readCart, writeCart, type CartItem } from "@/lib/cart"
+import { cartLineKey, readCart, writeCart, type CartItem } from "@/lib/cart"
 import { AddToCartConfirmDialog } from "./AddToCartConfirmDialog"
 
 export function QuantityStepper({
@@ -62,11 +62,9 @@ export function AddToCartButton({
     setBusy(true)
     try {
       const state = readCart()
-      // Check if existing item matches variant AND flavor
-      const existing = state.items.find((x) => 
-        x.variantId === variant.id && 
-        (x.flavor === flavor || (!x.flavor && !flavor))
-      )
+      // Only merge with a line for the same product, variant AND flavor
+      const key = cartLineKey({ productId: product.id, variantId: variant.id, flavor })
+      const existing = state.items.find((x) => cartLineKey(x) === key)
       
       if (existing) {
         existing.qty += finalQty
