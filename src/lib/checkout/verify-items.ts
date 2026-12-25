@@ -58,7 +58,7 @@ export async function verifyItems(
     const isPack = rawProduct.product_type === "pack"
 
     // Stock check
-    if (!rawProduct.in_stock) {
+    if (!rawProduct.in_stock || rawProduct.is_hidden) {
       throw new CheckoutError(`"${rawProduct.name}" is out of stock. Please remove it and try again.`, 400)
     }
 
