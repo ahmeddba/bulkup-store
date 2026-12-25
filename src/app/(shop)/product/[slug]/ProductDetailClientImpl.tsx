@@ -60,7 +60,8 @@ export default function ProductDetailClientImpl({
   
   const hasDiscount = isPack
     ? product.retailTotal > displayPrice
-    : (displayPrice > 0 && product.discountPercent > 0 && displayOriginalPrice > displayPrice)
+    // The price before discount belongs to the default size
+    : (displayPrice === product.price && product.discountPercent > 0)
 
   return (
     <div className="mt-4 grid grid-cols-1 gap-10 lg:grid-cols-12">
@@ -88,7 +89,7 @@ export default function ProductDetailClientImpl({
             {/* Discount Badge */}
             {hasDiscount ? (
               <Badge className="bg-green-600 text-white font-extrabold">
-                -{isPack ? product.discountPercent : 10}%
+                -{product.discountPercent}%
               </Badge>
             ) : null}
           </div>

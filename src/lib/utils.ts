@@ -35,6 +35,12 @@ export function formatTND(value: number | string | null | undefined): string {
   return `${formatted} DT`
 }
 
+/** Whole-number discount between two prices, 0 when there is none. */
+export function discountPercent(price: number, originalPrice: number | null): number {
+  if (!originalPrice || originalPrice <= price) return 0
+  return Math.round(((originalPrice - price) / originalPrice) * 100)
+}
+
 /**
  * Legacy function for backwards compatibility
  * Converts cents to TND and formats
