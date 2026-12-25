@@ -6,7 +6,15 @@ import Link from "next/link"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { formatMoney } from "@/lib/utils"
-import { readCart, writeCart, cartSubtotalCents, type CartItem } from "@/lib/cart"
+import {
+  FREE_SHIPPING_THRESHOLD_CENTS,
+  cartLineKey,
+  cartSubtotalCents,
+  deliveryFeeCents,
+  readCart,
+  writeCart,
+  type CartItem,
+} from "@/lib/cart"
 
 export function CartSummary({ currency = "USD" }: { currency?: string }) {
   // Initialize with empty array to match server-side rendering
@@ -30,19 +38,14 @@ export function CartSummary({ currency = "USD" }: { currency?: string }) {
 
   const subtotal = useMemo(() => cartSubtotalCents({ items }), [items])
   
-  // Shipping: 7 TND (700 cents) if subtotal < 300 TND (30000 cents), otherwise free
-  const FREE_SHIPPING_THRESHOLD = 30000 // 300 TND in cents
-  const SHIPPING_FEE = 700 // 7 TND in cents
-  const delivery = subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_FEE
+  const delivery = deliveryFeeCents(subtotal)
   
   const total = subtotal + delivery
 
-  const remove = (variantId: string, flavor?: string) => {
+  const remove = (item: CartItem) => {
     const state = readCart()
-    // Remove only the item that matches BOTH variantId AND flavor (undefined matches undefined)
-    state.items = state.items.filter((x) => 
-      !(x.variantId === variantId && (x.flavor === flavor || (!x.flavor && !flavor)))
-    )
+    const key = cartLineKey(item)
+    state.items = state.items.filter((x) => cartLineKey(x) !== key)
     writeCart(state)
     window.dispatchEvent(new Event("bulkup:cart"))
   }
@@ -78,7 +81,7 @@ export function CartSummary({ currency = "USD" }: { currency?: string }) {
 
       <div className="divide-y divide-border">
         {items.map((it) => (
-          <div key={it.variantId} className="flex gap-4 p-4 transition-colors hover:bg-white/5 lg:p-5">
+          <div key={cartLineKey(it)} className="flex gap-4 p-4 transition-colors hover:bg-white/5 lg:p-5">
             <div className="h-[80px] w-[80px] overflow-hidden rounded-lg bg-white/10">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={it.imageUrl ?? "/placeholder.jpg"} alt={it.name} className="h-full w-full object-cover opacity-90" />
@@ -107,7 +110,7 @@ export function CartSummary({ currency = "USD" }: { currency?: string }) {
                   variant="ghost"
                   size="icon"
                   className="text-red-400 hover:bg-red-400/10 hover:text-red-300"
-                  onClick={() => remove(it.variantId, it.flavor)}
+                  onClick={() => remove(it)}
                   aria-label="Retirer l'article"
                 >
                   <Trash2 className="h-5 w-5" />
@@ -130,9 +133,9 @@ export function CartSummary({ currency = "USD" }: { currency?: string }) {
               {delivery === 0 ? "Gratuit ✓" : formatMoney(delivery, currency)}
             </span>
           </div>
-          {subtotal > 0 && subtotal < FREE_SHIPPING_THRESHOLD && (
+          {subtotal > 0 && subtotal < FREE_SHIPPING_THRESHOLD_CENTS && (
             <div className="text-xs text-primary/80 italic">
-              Ajoutez {formatMoney(FREE_SHIPPING_THRESHOLD - subtotal, currency)} pour profiter de la livraison gratuite
+              Ajoutez {formatMoney(FREE_SHIPPING_THRESHOLD_CENTS - subtotal, currency)} pour profiter de la livraison gratuite
             </div>
           )}
           <div className="my-2 h-px bg-border" />
