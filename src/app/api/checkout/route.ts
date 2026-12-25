@@ -148,7 +148,7 @@ export async function POST(req: Request) {
       const isPack = rawProduct.product_type === "pack"
 
       // Stock check
-      if (!rawProduct.in_stock) {
+      if (!rawProduct.in_stock || rawProduct.is_hidden) {
         return NextResponse.json(
           { error: `"${rawProduct.name}" is out of stock. Please remove it and try again.` },
           { status: 400 }

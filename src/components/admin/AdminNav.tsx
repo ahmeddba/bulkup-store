@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils"
 // Add one entry per admin section.
 const NAV_ITEMS = [
   { href: "/admin", label: "Vue d'ensemble" },
+  { href: "/admin/products", label: "Produits" },
 ]
 
 export function AdminNav() {

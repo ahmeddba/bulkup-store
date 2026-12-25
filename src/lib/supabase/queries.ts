@@ -74,9 +74,8 @@ export type ProductRow = {
   brand_id: string | null // UUID foreign key to brands.id (nullable for packs)
   
   // Pricing (based on actual DB schema)
-  price: number // int8 - final selling price in millimes (divide by 1000 for TND)
-  original_price: number // numeric - price before discount in TND
-  discount_percent: number // int - default 10
+  price: number // integer - final selling price in whole TND
+  original_price: number | null // numeric - price before discount in TND
   
   dosage: string | null
   benefits: string[] | null // text[] array in DB
@@ -84,6 +83,7 @@ export type ProductRow = {
   
   is_best_seller: boolean
   is_promotion: boolean
+  is_hidden?: boolean // hidden from the shop by the owner
   sales_count: number
   
   images: ImageJson[]
@@ -101,6 +101,14 @@ export type ProductWithRelations = ProductRow & {
 // ============================================================================
 
 const PRODUCT_SELECT = "*, categories(id, slug, name, sort_order), brands(id, slug, name, sort_order)"
+
+/**
+ * Drop products the owner has hidden. Done here rather than in the query so the
+ * shop keeps working on a database that does not have the is_hidden column yet.
+ */
+function visible(products: unknown[] | null): ProductWithRelations[] {
+  return ((products ?? []) as ProductWithRelations[]).filter((p) => p.is_hidden !== true)
+}
 
 // ============================================================================
 // QUERY FUNCTIONS
@@ -142,10 +150,10 @@ export async function getBestSellers(supabase: SupabaseClient): Promise<ProductW
     .select(PRODUCT_SELECT)
     .or("is_best_seller.eq.true,sales_count.gt.0")
     .order("sales_count", { ascending: false })
-    .limit(8)
+    .limit(50)
 
   if (error) throw error
-  return (data ?? []) as ProductWithRelations[]
+  return visible(data).slice(0, 8)
 }
 
 /**
@@ -160,7 +168,7 @@ export async function getAllProducts(supabase: SupabaseClient): Promise<ProductW
     .order("sales_count", { ascending: false })
 
   if (error) throw error
-  return (data ?? []) as ProductWithRelations[]
+  return visible(data)
 }
 
 /**
@@ -208,7 +216,7 @@ export async function getProductsByCategorySlug(
 
   return {
     category: resolvedCategory,
-    products: (products ?? []) as ProductWithRelations[],
+    products: visible(products),
   }
 }
 
@@ -226,7 +234,7 @@ export async function getProductBySlug(
     .single()
 
   if (error && error.code !== 'PGRST116') throw error
-  return data as ProductWithRelations | null
+  return data ? (visible([data])[0] ?? null) : null
 }
 
 /**
