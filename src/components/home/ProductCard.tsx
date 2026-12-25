@@ -4,9 +4,8 @@ import { formatTND } from "@/lib/utils"
 import type { ShapedProduct } from "@/lib/product-shape"
 
 export function ProductCard({ product }: { product: ShapedProduct }) {
-  const image = product.images[0]?.url ?? "/placeholder.jpg"
+  const image = product.images[0]?.url ?? "/logo.png"
   const hot = product.isBestSeller
-  const isNew = false // Can add is_promotion field to schema if needed
   const isPack = product.productType === 'pack'
 
   const defaultVariant = product.variants[0]
@@ -22,30 +21,23 @@ export function ProductCard({ product }: { product: ShapedProduct }) {
   return (
     <div className="group relative flex flex-col overflow-hidden rounded-xl border border-white/5 bg-[#141414] transition-all duration-300 hover:border-primary/50 hover:shadow-[0_0_15px_rgba(0,0,0,0.5)]">
       <Link href={`/product/${product.slug}`} className="relative aspect-[4/5] w-full overflow-hidden bg-[#1a1a1a]">
-        {hot ? (
-          <div className="absolute left-3 top-3 z-10">
+        <div className="absolute left-3 top-3 z-10 flex flex-col items-start gap-1">
+          {hot ? (
             <Badge className="rounded-sm bg-red-600 text-[10px] font-extrabold uppercase tracking-wide text-white">
               Tendance
             </Badge>
-          </div>
-        ) : null}
-
-        {!hot && isNew ? (
-          <div className="absolute left-3 top-3 z-10">
-            <Badge className="rounded-sm bg-primary text-[10px] font-extrabold uppercase tracking-wide text-black">
-              Nouveau
-            </Badge>
-          </div>
-        ) : null}
-
-        {/* Pack Badge */}
-        {isPack && !hot ? (
-          <div className="absolute left-3 top-3 z-10">
+          ) : null}
+          {isPack && !hot ? (
             <Badge className="rounded-sm bg-purple-600 text-[10px] font-extrabold uppercase tracking-wide text-white">
               Pack
             </Badge>
-          </div>
-        ) : null}
+          ) : null}
+          {product.isPromotion ? (
+            <Badge className="rounded-sm bg-primary text-[10px] font-extrabold uppercase tracking-wide text-black">
+              Promo
+            </Badge>
+          ) : null}
+        </div>
 
         {/* Discount Badge */}
         {hasDiscount && (isPack || product.discountPercent > 0) ? (

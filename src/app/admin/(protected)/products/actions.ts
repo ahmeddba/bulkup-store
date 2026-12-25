@@ -56,7 +56,7 @@ export async function saveProduct(
 
   const isPack = input.productType === "pack"
   let brandId = input.brandId
-  if (!isPack && input.newBrandName.trim()) {
+  if (input.newBrandName.trim()) {
     const brand = await findOrCreateBrand(supabase, input.newBrandName.trim())
     if (brand.error) return failure(brand.error)
     brandId = brand.id ?? null

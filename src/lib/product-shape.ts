@@ -4,7 +4,7 @@ import type {
   PackItemRow,
 } from "./supabase/queries"
 import { getPackItems } from "./supabase/queries"
-import { discountPercent as computeDiscount } from "./utils"
+import { discountPercent as computeDiscount, originalPriceApplies } from "./utils"
 import type { SupabaseClient } from "@supabase/supabase-js"
 
 // ============================================================================
@@ -67,6 +67,7 @@ export type ShapedProduct = {
   
   // Flags
   isBestSeller: boolean
+  isPromotion: boolean
 }
 
 // ============================================================================
@@ -80,7 +81,7 @@ export function buildImageUrl(path: string): string {
   const baseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
   if (!baseUrl) {
     console.warn("NEXT_PUBLIC_SUPABASE_URL not set")
-    return "/placeholder.jpg"
+    return "/logo.png"
   }
   return `${baseUrl}/storage/v1/object/public/product-images/${path}`
 }
@@ -129,7 +130,7 @@ export function shapeProductWithRelations(
   // If no images, provide placeholder
   if (images.length === 0) {
     images.push({
-      url: "/placeholder.jpg",
+      url: "/logo.png",
       alt: product.name,
     })
   }
@@ -187,8 +188,9 @@ export function shapeProductWithRelations(
       ? Math.round(((retailTotal - defaultPrice) / retailTotal) * 100)
       : 0
   } else {
-    const originalPriceTND = product.original_price ? product.original_price : defaultPrice
-    calculatedOriginalPrice = originalPriceTND > defaultPrice ? originalPriceTND : defaultPrice
+    calculatedOriginalPrice = originalPriceApplies(product.price, product.original_price, defaultPrice)
+      ? Number(product.original_price)
+      : defaultPrice
     discountPercent = computeDiscount(defaultPrice, calculatedOriginalPrice)
   }
 
@@ -236,9 +238,11 @@ export function shapeProductWithRelations(
     
     flavors,
     benefits,
-    dosage: product.dosage ?? "",
+    // Some products hold a dash to say there is no dosage
+    dosage: /[\p{L}\p{N}]/u.test(product.dosage ?? "") ? (product.dosage ?? "") : "",
     
     isBestSeller: product.is_best_seller,
+    isPromotion: product.is_promotion,
   }
 }
 
