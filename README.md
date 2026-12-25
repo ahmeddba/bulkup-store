@@ -34,3 +34,33 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Admin dashboard
+
+`/admin` is for the store owner only. A visitor must sign in with Supabase Auth
+**and** be listed in `public.admin_users`; database rules enforce the same check.
+
+To set up an owner, once the migrations are applied:
+
+1. In the Supabase dashboard, open Authentication > Users and add a user with an
+   email and a strong password.
+2. In the SQL editor, run:
+
+   ```sql
+   insert into public.admin_users (user_id)
+   select id from auth.users where email = 'owner@example.com';
+   ```
+
+To remove an owner, delete their row from `admin_users`.
+
+In new admin code, call `requireOwner()` from `src/lib/admin/auth.ts` in every
+page and server action.
+
+## Database
+
+Migrations are in `supabase/migrations`. The catalogue tables were created before
+migrations were recorded, so they appear only in the test fixture
+`supabase/tests/baseline.sql`.
+
+`supabase/tests/run.sh` applies everything to a throwaway Docker database and
+checks who can read and write what.
