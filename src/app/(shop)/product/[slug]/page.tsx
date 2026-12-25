@@ -72,6 +72,8 @@ export default async function ProductPage({
           originalPrice: product.originalPrice, // For packs: retailTotal. For standard: original_price
           discountPercent: product.discountPercent, // Discount percentage
           isBestSeller: product.isBestSeller,
+          isPromotion: product.isPromotion,
+          dosage: product.dosage,
           flavors: product.flavors,
           productType: product.productType,
           packItems: product.packItems,
@@ -79,11 +81,7 @@ export default async function ProductPage({
         }}
         images={images}
         variants={variants}
-        benefits={product.benefits.length > 0 ? product.benefits : [
-          "Augmente la masse musculaire maigre",
-          "Améliore la force et la puissance",
-          "Accélère la récupération musculaire",
-        ]}
+        benefits={product.benefits}
       />
     </div>
   )

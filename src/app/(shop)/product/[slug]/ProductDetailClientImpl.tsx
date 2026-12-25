@@ -28,6 +28,8 @@ export default function ProductDetailClientImpl({
     originalPrice: number // For packs: retailTotal. For standard: original_price
     discountPercent: number // Discount percentage
     isBestSeller: boolean
+    isPromotion: boolean
+    dosage: string
     flavors: string[]
     productType: 'standard' | 'pack'
     packItems: ShapedPackItem[]
@@ -86,6 +88,10 @@ export default function ProductDetailClientImpl({
               <Badge className="bg-purple-600/20 text-purple-400 font-extrabold">Pack</Badge>
             ) : null}
 
+            {product.isPromotion ? (
+              <Badge className="bg-primary text-black font-extrabold">Promo</Badge>
+            ) : null}
+
             {/* Discount Badge */}
             {hasDiscount ? (
               <Badge className="bg-green-600 text-white font-extrabold">
@@ -110,7 +116,7 @@ export default function ProductDetailClientImpl({
           </div>
         </div>
 
-        <p className="leading-relaxed text-white/55">{product.description}</p>
+        <p className="whitespace-pre-line leading-relaxed text-white/55">{product.description}</p>
 
         {/* Pack Contents Section */}
         {isPack && product.packItems.length > 0 ? (
@@ -133,7 +139,14 @@ export default function ProductDetailClientImpl({
           </div>
         ) : null}
 
-        <BenefitsCard benefits={benefits} />
+        {benefits.length > 0 ? <BenefitsCard benefits={benefits} /> : null}
+
+        {product.dosage ? (
+          <div>
+            <h3 className="text-sm font-extrabold text-white">Dosage</h3>
+            <p className="mt-1 whitespace-pre-line text-sm text-white/80">{product.dosage}</p>
+          </div>
+        ) : null}
 
         <div className="space-y-4">
           {/* Hide flavor and size selectors for packs */}

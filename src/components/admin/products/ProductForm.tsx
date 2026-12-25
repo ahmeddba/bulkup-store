@@ -71,18 +71,20 @@ function PriceInput({
   value,
   onChange,
   label,
+  decimals = false,
 }: {
   value: number | null
   onChange: (value: number | null) => void
   label?: string
+  decimals?: boolean
 }) {
   return (
     <div className="relative">
       <input
         type="number"
-        inputMode="numeric"
+        inputMode={decimals ? "decimal" : "numeric"}
         min="0"
-        step="1"
+        step={decimals ? "0.01" : "1"}
         aria-label={label}
         value={value ?? ""}
         onChange={(e) => onChange(e.target.value === "" ? null : Number(e.target.value))}
@@ -427,7 +429,7 @@ export function ProductForm({
                       : "Laissez vide s'il n'y a pas de remise."
                   }
                 >
-                  <PriceInput value={form.originalPrice} onChange={(v) => set("originalPrice", v)} />
+                  <PriceInput decimals value={form.originalPrice} onChange={(v) => set("originalPrice", v)} />
                 </Field>
               </Section>
 
@@ -499,41 +501,37 @@ export function ProductForm({
                 ))}
               </select>
             </Field>
-            {!isPack ? (
-              <>
-                <Field label="Marque">
-                  <select
-                    value={addingBrand ? NEW_BRAND : (form.brandId ?? "")}
-                    onChange={(e) => {
-                      const adding = e.target.value === NEW_BRAND
-                      setAddingBrand(adding)
-                      setForm((f) => ({
-                        ...f,
-                        brandId: adding ? null : e.target.value || null,
-                        newBrandName: "",
-                      }))
-                    }}
-                    className={field}
-                  >
-                    <option value="">Sans marque</option>
-                    {brands.map((b) => (
-                      <option key={b.id} value={b.id}>
-                        {b.name}
-                      </option>
-                    ))}
-                    <option value={NEW_BRAND}>+ Nouvelle marque</option>
-                  </select>
-                </Field>
-                {addingBrand ? (
-                  <Field label="Nom de la nouvelle marque">
-                    <input
-                      value={form.newBrandName}
-                      onChange={(e) => set("newBrandName", e.target.value)}
-                      className={field}
-                    />
-                  </Field>
-                ) : null}
-              </>
+            <Field label="Marque">
+              <select
+                value={addingBrand ? NEW_BRAND : (form.brandId ?? "")}
+                onChange={(e) => {
+                  const adding = e.target.value === NEW_BRAND
+                  setAddingBrand(adding)
+                  setForm((f) => ({
+                    ...f,
+                    brandId: adding ? null : e.target.value || null,
+                    newBrandName: "",
+                  }))
+                }}
+                className={field}
+              >
+                <option value="">Sans marque</option>
+                {brands.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name}
+                  </option>
+                ))}
+                <option value={NEW_BRAND}>+ Nouvelle marque</option>
+              </select>
+            </Field>
+            {addingBrand ? (
+              <Field label="Nom de la nouvelle marque">
+                <input
+                  value={form.newBrandName}
+                  onChange={(e) => set("newBrandName", e.target.value)}
+                  className={field}
+                />
+              </Field>
             ) : null}
             <Field label="SKU">
               <input value={form.sku} onChange={(e) => set("sku", e.target.value)} className={field} />

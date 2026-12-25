@@ -35,6 +35,19 @@ export function formatTND(value: number | string | null | undefined): string {
   return `${formatted} DT`
 }
 
+/**
+ * Whether a product's price before discount can be shown next to a price.
+ * It belongs to products.price: when the first size sells at another price,
+ * comparing the two would show a discount that does not exist.
+ */
+export function originalPriceApplies(
+  price: number,
+  originalPrice: number | null,
+  shownPrice: number
+): boolean {
+  return originalPrice !== null && price === shownPrice && Number(originalPrice) > shownPrice
+}
+
 /** Whole-number discount between two prices, 0 when there is none. */
 export function discountPercent(price: number, originalPrice: number | null): number {
   if (!originalPrice || originalPrice <= price) return 0

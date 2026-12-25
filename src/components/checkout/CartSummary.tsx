@@ -84,7 +84,7 @@ export function CartSummary({ currency = "USD" }: { currency?: string }) {
           <div key={cartLineKey(it)} className="flex gap-4 p-4 transition-colors hover:bg-white/5 lg:p-5">
             <div className="h-[80px] w-[80px] overflow-hidden rounded-lg bg-white/10">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={it.imageUrl ?? "/placeholder.jpg"} alt={it.name} className="h-full w-full object-cover opacity-90" />
+              <img src={it.imageUrl ?? "/logo.png"} alt={it.name} className="h-full w-full object-cover opacity-90" />
             </div>
 
             <div className="flex flex-1 flex-col justify-between">

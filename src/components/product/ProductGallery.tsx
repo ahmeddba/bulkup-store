@@ -11,7 +11,7 @@ export type GalleryImage = {
 }
 
 export function ProductGallery({ images, bestSeller }: { images: GalleryImage[]; bestSeller?: boolean }) {
-  const safe = useMemo(() => (images.length ? images : [{ url: "/placeholder.jpg", alt: "" }]), [images])
+  const safe = useMemo(() => (images.length ? images : [{ url: "/logo.png", alt: "" }]), [images])
   const [active, setActive] = useState(0)
   const [isZoomed, setIsZoomed] = useState(false)
 

@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js"
 import type { ImageJson, ProductWithRelations } from "@/lib/supabase/queries"
+import { originalPriceApplies } from "@/lib/utils"
 
 // ============================================================================
 // TYPES
@@ -117,6 +118,8 @@ export function toProductInput(
   packItems: PackItemInput[]
 ): ProductInput {
   const isPack = p.product_type === "pack"
+  const sizes = isPack ? [] : readSizes(p.variants, p.price)
+  const shownPrice = sizes[0]?.price ?? p.price
   return {
     productType: isPack ? "pack" : "standard",
     name: p.name,
@@ -127,10 +130,12 @@ export function toProductInput(
     brandId: p.brand_id,
     newBrandName: "",
     price: p.price,
-    originalPrice: p.original_price ? Number(p.original_price) : null,
-    sizes: isPack
-      ? []
-      : readSizes(p.variants, p.price).map((s) => ({ ...s, originalLabel: s.label })),
+    // Start empty when the shop shows no discount from it, so the form matches the shop.
+    originalPrice:
+      isPack || originalPriceApplies(p.price, p.original_price, shownPrice)
+        ? p.original_price && Number(p.original_price)
+        : null,
+    sizes: sizes.map((s) => ({ ...s, originalLabel: s.label })),
     flavors: readFlavors(p.flavors),
     benefits: p.benefits ?? [],
     dosage: p.dosage ?? "",
@@ -195,9 +200,19 @@ export function slugify(text: string): string {
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
 
-/** The database stores prices as whole dinars. */
+/** Selling prices are whole dinars in the database. */
 function isPrice(value: unknown): value is number {
   return Number.isInteger(value) && (value as number) > 0 && (value as number) < 1_000_000
+}
+
+/** The price before discount may have decimals, such as 38.5. */
+function isOriginalPrice(value: unknown): value is number {
+  return (
+    typeof value === "number" &&
+    value > 0 &&
+    value < 1_000_000 &&
+    Math.abs(value * 100 - Math.round(value * 100)) < 1e-6
+  )
 }
 
 const PRICE_RULE = "doit être un nombre entier de dinars, au-dessus de 0."
@@ -240,7 +255,7 @@ export function validateProduct(p: ProductInput): string | null {
     if (!isPrice(size.price)) return `Le prix de « ${label} » ${PRICE_RULE}`
   }
   if (p.originalPrice !== null) {
-    if (!isPrice(p.originalPrice)) return `Le prix avant remise ${PRICE_RULE}`
+    if (!isOriginalPrice(p.originalPrice)) return "Le prix avant remise doit être au-dessus de 0, avec deux décimales au plus."
     if (p.originalPrice <= sellingPrice(p)) {
       return "Le prix avant remise doit dépasser le prix de vente. Laissez-le vide s'il n'y a pas de remise."
     }
