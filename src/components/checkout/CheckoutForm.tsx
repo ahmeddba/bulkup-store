@@ -8,12 +8,14 @@ import { Button } from "@/components/ui/button"
 import { MapPin, Phone, User, Crosshair } from "lucide-react"
 import { readCart } from "@/lib/cart"
 import { checkoutSession, markCheckoutSubmitted } from "@/lib/checkout/session"
+import { keepUnsavedOrder } from "@/lib/checkout/unsaved-order"
 import { useCheckoutDraft } from "@/components/checkout/useCheckoutDraft"
 
 export function CheckoutForm({ currency = "USD" }: { currency?: string }) {
   const [fullName, setFullName] = useState("")
   const [phone, setPhone] = useState("")
   const [address, setAddress] = useState("")
+  const [sent, setSent] = useState<{ url: string; orderNumber: number | null } | null>(null)
   const [busy, setBusy] = useState(false)
   const [gpsLoading, setGpsLoading] = useState(false)
   const [gpsError, setGpsError] = useState<string>("")
@@ -77,19 +79,20 @@ export function CheckoutForm({ currency = "USD" }: { currency?: string }) {
     draft.pause()
     try {
       const items = readCart().items
-      const { token } = checkoutSession(items)
       const payload = {
         fullName,
         whatsappNumber: phone,
         address,
       }
+      const { token } = checkoutSession(items, payload)
       
+      const body = JSON.stringify({ token, items, payload, currency })
       const response = await fetch('/api/checkout', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({ token, items, payload, currency })
+        body
       })
       
       if (!response.ok) {
@@ -99,7 +102,9 @@ export function CheckoutForm({ currency = "USD" }: { currency?: string }) {
       
       const data = await response.json()
       if (data.url) {
-        markCheckoutSubmitted(token, items)
+        markCheckoutSubmitted(data.token ?? token, items, payload)
+        if (data.orderNumber === null) keepUnsavedOrder(body)
+        setSent({ url: data.url, orderNumber: data.orderNumber })
         window.open(data.url, "_blank", "noopener,noreferrer")
       }
     } catch (e: unknown) {
@@ -211,6 +216,27 @@ export function CheckoutForm({ currency = "USD" }: { currency?: string }) {
         >
           Envoyer la Commande via WhatsApp
         </Button>
+
+        {/* Some browsers block the new WhatsApp tab, so always offer a link. */}
+        {sent && (
+          <div role="status" className="rounded-lg border border-primary/30 bg-primary/5 p-4 text-sm text-white">
+            <p className="font-bold">
+              {sent.orderNumber !== null ? `Commande n° ${sent.orderNumber} enregistrée.` : "Votre commande est prête."}
+            </p>
+            <p className="mt-1 text-white/70">
+              Si WhatsApp ne s&apos;est pas ouvert,{" "}
+              <a
+                href={sent.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-primary underline underline-offset-4"
+              >
+                ouvrez-le ici
+              </a>{" "}
+              et envoyez-nous le message.
+            </p>
+          </div>
+        )}
       </div>
     </Card>
   )

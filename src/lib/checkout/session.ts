@@ -1,4 +1,5 @@
 import { cartLineKey, type CartItem } from "@/lib/cart"
+import type { CheckoutContact } from "./parse"
 
 // Links the details typed at checkout to one saved order, so an abandoned
 // checkout becomes the same order when the customer submits it.
@@ -10,11 +11,15 @@ const REORDER_AFTER_MS = 60 * 60 * 1000
 
 type CheckoutSession = {
   token: string
-  submitted?: { cart: string; at: number }
+  submitted?: { cart: string; contact?: string; at: number }
 }
 
 function cartKey(items: CartItem[]): string {
   return JSON.stringify(items.map((it) => `${cartLineKey(it)} x${it.qty}`).sort())
+}
+
+function contactKey(contact: CheckoutContact): string {
+  return JSON.stringify([contact.fullName, contact.whatsappNumber, contact.address].map((v) => v.trim()))
 }
 
 function newToken(): string {
@@ -46,14 +51,22 @@ function write(session: CheckoutSession) {
   }
 }
 
-/** The token of the current checkout, and whether this cart was already ordered. */
-export function checkoutSession(items: CartItem[]): { token: string; alreadySubmitted: boolean } {
+/**
+ * The token of the current checkout, and whether this cart was already ordered.
+ * Pass `contact` when submitting: the same cart for another person or address
+ * is another order. While typing, details are still incomplete, so leave it out.
+ */
+export function checkoutSession(
+  items: CartItem[],
+  contact?: CheckoutContact
+): { token: string; alreadySubmitted: boolean } {
   const current = read() ?? memory
   if (current && !current.submitted) return { token: current.token, alreadySubmitted: false }
 
   if (
     current?.submitted &&
     current.submitted.cart === cartKey(items) &&
+    (!contact || current.submitted.contact === contactKey(contact)) &&
     Date.now() - current.submitted.at < REORDER_AFTER_MS
   ) {
     return { token: current.token, alreadySubmitted: true }
@@ -64,6 +77,6 @@ export function checkoutSession(items: CartItem[]): { token: string; alreadySubm
   return { token: fresh.token, alreadySubmitted: false }
 }
 
-export function markCheckoutSubmitted(token: string, items: CartItem[]) {
-  write({ token, submitted: { cart: cartKey(items), at: Date.now() } })
+export function markCheckoutSubmitted(token: string, items: CartItem[], contact: CheckoutContact) {
+  write({ token, submitted: { cart: cartKey(items), contact: contactKey(contact), at: Date.now() } })
 }

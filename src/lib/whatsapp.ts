@@ -8,9 +8,16 @@ export type CheckoutPayload = {
   coords?: { lat: number; lng: number } | null
 }
 
-export function buildWhatsAppMessage(items: CartItem[], currency: string, payload: CheckoutPayload) {
+export function buildWhatsAppMessage(
+  items: CartItem[],
+  currency: string,
+  payload: CheckoutPayload,
+  orderNumber: number | null
+) {
   const lines: string[] = []
   lines.push("Bulkup Store — Order Request")
+  // Lets the owner match the message to the order in the admin.
+  if (orderNumber !== null) lines.push(`Order no. ${orderNumber}`)
   lines.push("")
   lines.push("Items:")
   items.forEach((it, idx) => {
@@ -34,12 +41,4 @@ export function buildWhatsAppMessage(items: CartItem[], currency: string, payloa
   lines.push("No payment now — pay upon delivery.")
 
   return lines.join("\n")
-}
-
-export function openWhatsAppOrder(items: CartItem[], currency: string, payload: CheckoutPayload) {
-  const storeNumber = process.env.NEXT_PUBLIC_WHATSAPP_STORE_NUMBER
-  if (!storeNumber) throw new Error("Missing NEXT_PUBLIC_WHATSAPP_STORE_NUMBER")
-  const message = buildWhatsAppMessage(items, currency, payload)
-  const url = `https://wa.me/${storeNumber}?text=${encodeURIComponent(message)}`
-  window.open(url, "_blank", "noopener,noreferrer")
 }
