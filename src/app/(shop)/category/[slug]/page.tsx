@@ -19,7 +19,7 @@ export default async function CategoryPage({
         <div className="text-sm font-extrabold uppercase tracking-widest text-primary">Catégorie</div>
         <h1 className="mt-1 text-3xl font-black text-white">{category?.name ?? "Produits"}</h1>
         <p className="mt-2 max-w-2xl text-sm font-semibold text-white/55">
-          Parcourez les suppléments premium. Les commandes sont passées via WhatsApp — aucune connexion requise.
+          Parcourez les suppléments premium. Commandez directement sur le site, sans créer de compte.
         </p>
       </div>
 

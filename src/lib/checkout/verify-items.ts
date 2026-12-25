@@ -44,7 +44,7 @@ export async function verifyItems(
 
   for (const item of items) {
     if (!dbProductMap.has(item.productId)) {
-      throw new CheckoutError(`Product not found: one or more items in your cart are no longer available. Please refresh and try again.`, 400)
+      throw new CheckoutError("Un article de votre panier n'est plus disponible. Retirez-le, puis réessayez.", 400)
     }
   }
 
@@ -59,7 +59,7 @@ export async function verifyItems(
 
     // Stock check
     if (!rawProduct.in_stock || rawProduct.is_hidden) {
-      throw new CheckoutError(`"${rawProduct.name}" is out of stock. Please remove it and try again.`, 400)
+      throw new CheckoutError(`« ${rawProduct.name} » est en rupture de stock. Retirez-le du panier, puis réessayez.`, 400)
     }
 
     let finalPriceTND: number
@@ -69,7 +69,7 @@ export async function verifyItems(
       // ─── PACK VALIDATION ───────────────────────────────────────────
       // Pack variant IDs must follow pack-{uuid} format
       if (item.variantId !== `pack-${rawProduct.id}`) {
-        throw new CheckoutError(`Invalid pack reference for "${rawProduct.name}".`, 400)
+        throw new CheckoutError(`« ${rawProduct.name} » a changé. Retirez-le du panier et ajoutez-le à nouveau.`, 400)
       }
 
       // Authoritative price is the DB price, NEVER from client
@@ -78,13 +78,13 @@ export async function verifyItems(
       // Validate pack items exist and are all available
       const packItems = await getPackItems(supabase, rawProduct.id)
       if (packItems.length === 0) {
-        throw new CheckoutError(`Pack "${rawProduct.name}" has no items configured. Contact support.`, 400)
+        throw new CheckoutError(`« ${rawProduct.name} » n'est pas disponible pour le moment. Retirez-le du panier, puis réessayez.`, 400)
       }
 
       // Verify every component is available
       for (const pi of packItems) {
         if (!pi.products.in_stock) {
-          throw new CheckoutError(`A component of pack "${rawProduct.name}" ("${pi.products.name}") is out of stock.`, 400)
+          throw new CheckoutError(`« ${rawProduct.name} » n'est pas disponible : « ${pi.products.name} » est en rupture de stock.`, 400)
         }
       }
 
@@ -97,7 +97,7 @@ export async function verifyItems(
         const idx = parseInt(item.variantId.replace("variant-", ""), 10)
 
         if (isNaN(idx) || idx < 0 || idx >= shaped.variants.length) {
-          throw new CheckoutError(`Invalid variant for "${rawProduct.name}". Please refresh and try again.`, 400)
+          throw new CheckoutError(`« ${rawProduct.name} » a changé. Retirez-le du panier et ajoutez-le à nouveau.`, 400)
         }
 
         const authVariant = shaped.variants[idx]
@@ -105,13 +105,13 @@ export async function verifyItems(
         // Cross-check: if variant has a size label, it MUST match what the client claims
         // This prevents index-swap attacks where variant order changes
         if (authVariant.size && item.variantLabel && authVariant.size !== item.variantLabel) {
-          throw new CheckoutError(`Variant mismatch for "${rawProduct.name}": expected "${authVariant.size}" but received "${item.variantLabel}". Please refresh your cart.`, 400)
+          throw new CheckoutError(`Les tailles de « ${rawProduct.name} » ont changé. Retirez-le du panier et ajoutez-le à nouveau.`, 400)
         }
 
         // Check for ambiguous/duplicate variant labels within this product
         const duplicateLabels = shaped.variants.filter(v => v.size === authVariant.size)
         if (duplicateLabels.length > 1) {
-          throw new CheckoutError(`Ambiguous variant data for "${rawProduct.name}". Contact support.`, 400)
+          throw new CheckoutError(`« ${rawProduct.name} » n'est pas disponible pour le moment. Retirez-le du panier, puis réessayez.`, 400)
         }
 
         finalPriceTND = authVariant.price
@@ -124,7 +124,7 @@ export async function verifyItems(
 
       // Final price sanity check
       if (!finalPriceTND || finalPriceTND <= 0) {
-        throw new CheckoutError(`Cannot resolve price for "${rawProduct.name}". Contact support.`, 400)
+        throw new CheckoutError(`« ${rawProduct.name} » n'est pas disponible pour le moment. Retirez-le du panier, puis réessayez.`, 400)
       }
     }
 

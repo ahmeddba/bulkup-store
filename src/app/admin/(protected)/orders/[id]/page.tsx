@@ -4,6 +4,7 @@ import { NotesForm } from "@/components/admin/orders/NotesForm"
 import { StatusSelect } from "@/components/admin/orders/StatusSelect"
 import { requireOwner } from "@/lib/admin/auth"
 import { formatDate, getOrder, internationalPhone, isOrderId, maybeStillTyping } from "@/lib/admin/orders"
+import { orderCode } from "@/lib/order-code"
 import { formatTND } from "@/lib/utils"
 
 const CARD = "rounded-xl border border-border bg-[#23221b] p-5"
@@ -36,7 +37,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
         ← Commandes
       </Link>
       <div className="mt-3 flex flex-wrap items-center gap-4">
-        <h1 className="text-2xl font-black text-white">Commande #{order.order_number}</h1>
+        <h1 className="text-2xl font-black text-white">Commande {orderCode(order.order_number)}</h1>
         <StatusSelect
           orderId={order.id}
           orderNumber={order.order_number}

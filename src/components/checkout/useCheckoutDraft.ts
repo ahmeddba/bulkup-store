@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef } from "react"
 import { readCart } from "@/lib/cart"
 import { hasUsablePhone, type CheckoutContact } from "@/lib/checkout/parse"
-import { checkoutSession } from "@/lib/checkout/session"
+import { checkoutToken } from "@/lib/checkout/session"
 
 const SAVE_DELAY_MS = 1500
 
@@ -27,10 +27,7 @@ export function useCheckoutDraft(contact: CheckoutContact, currency: string) {
     const items = readCart().items
     if (items.length === 0 || !hasUsablePhone(contact.whatsappNumber)) return
 
-    const { token, alreadySubmitted } = checkoutSession(items)
-    if (alreadySubmitted) return
-
-    const body = JSON.stringify({ token, items, payload: contact, currency })
+    const body = JSON.stringify({ token: checkoutToken(), items, payload: contact, currency })
     if (body === lastSent.current) return
 
     // A beacon still goes out when the page is closing.

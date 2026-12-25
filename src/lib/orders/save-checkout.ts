@@ -61,23 +61,17 @@ async function submitOnce(order: Omit<Checkout, "submitted">): Promise<{ orderNu
 /**
  * Save an order the customer sent, trying again if the database does not answer.
  *
- * The database keeps an order as it is once the owner has handled it. A customer
- * who orders the same cart again after that gets a new order, unless this is only
- * a `resend` of an order that may have been saved the first time.
+ * The database keeps an order as it is once the owner has handled it, so a
+ * checkout that comes back after that becomes a new order rather than being lost.
  */
-export async function submitOrder(
-  order: Omit<Checkout, "submitted">,
-  { resend }: { resend: boolean }
-): Promise<{ orderNumber: number; token: string }> {
+export async function submitOrder(order: Omit<Checkout, "submitted">): Promise<{ orderNumber: number }> {
   let current = order
   for (let attempt = 1; ; attempt++) {
     try {
-      let result = await submitOnce(current)
-      if (result.handled && !resend) {
-        current = { ...current, token: crypto.randomUUID() }
-        result = await submitOnce(current)
-      }
-      return { orderNumber: result.orderNumber, token: current.token }
+      const { orderNumber, handled } = await submitOnce(current)
+      if (!handled) return { orderNumber }
+      current = { ...current, token: crypto.randomUUID() }
+      return { orderNumber: (await submitOnce(current)).orderNumber }
     } catch (err: unknown) {
       if (attempt === 3) throw err
       await new Promise((resolve) => setTimeout(resolve, 300 * attempt))

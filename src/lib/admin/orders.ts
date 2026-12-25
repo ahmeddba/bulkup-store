@@ -1,5 +1,6 @@
 import "server-only"
 import type { SupabaseClient } from "@supabase/supabase-js"
+import { parseOrderCode } from "@/lib/order-code"
 import type { OrderStatus } from "./order-status"
 
 export const ORDERS_PER_PAGE = 25
@@ -57,8 +58,8 @@ export async function listOrders(
   const term = search.replace(/[,()"\\%*:]/g, " ").trim()
   if (term) {
     const filters = [`customer_name.ilike.%${term}%`, `customer_phone.ilike.%${term}%`]
-    const number = term.replace(/^#/, "")
-    if (/^\d{1,15}$/.test(number)) filters.push(`order_number.eq.${number}`)
+    const number = parseOrderCode(term)
+    if (number !== null) filters.push(`order_number.eq.${number}`)
     query = query.or(filters.join(","))
   }
 

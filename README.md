@@ -70,10 +70,11 @@ checks who can read and write what.
 Checkout saves an `abandoned` order once a phone number is typed, and turns it
 into `new` when the customer presses the order button. This needs one server-only
 variable, `SUPABASE_SECRET_KEY` (Supabase dashboard > Project Settings > API Keys).
-Never give it a `NEXT_PUBLIC_` name. Without it, customers can still order on
-WhatsApp, but nothing is saved and the server logs `ORDER NOT SAVED`.
+Never give it a `NEXT_PUBLIC_` name. Without it, checkout shows an error and
+the server logs `ORDER NOT SAVED`.
 
-If the database does not answer when an order is sent, the server tries three
-times, then the customer's browser keeps the order and sends it again on their
-next visits. A WhatsApp message without an `Order no.` line was not saved at the
-time it was sent.
+Orders are placed on the site, not on WhatsApp. If the database does not answer,
+the server tries three times; the customer only sees a confirmation, with a code
+such as `BK-0042`, once the order is saved. The admin search accepts that code.
+`NEXT_PUBLIC_WHATSAPP_STORE_NUMBER` is the phone number shown to customers, with
+the country code (`216…`).
