@@ -72,3 +72,8 @@ into `new` when the customer presses the order button. This needs one server-onl
 variable, `SUPABASE_SECRET_KEY` (Supabase dashboard > Project Settings > API Keys).
 Never give it a `NEXT_PUBLIC_` name. Without it, customers can still order on
 WhatsApp, but nothing is saved and the server logs `ORDER NOT SAVED`.
+
+If the database does not answer when an order is sent, the server tries three
+times, then the customer's browser keeps the order and sends it again on their
+next visits. A WhatsApp message without an `Order no.` line was not saved at the
+time it was sent.

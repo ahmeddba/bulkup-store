@@ -29,8 +29,14 @@ function isPositiveInteger(v: unknown): v is number {
   return typeof v === "number" && Number.isInteger(v) && v > 0
 }
 
+/**
+ * The database refuses null characters and halves of an emoji, which would
+ * lose the whole order, so drop them and never cut an emoji in two.
+ */
 function text(v: unknown, max: number): string {
-  return typeof v === "string" ? v.trim().slice(0, max) : ""
+  if (typeof v !== "string") return ""
+  const clean = v.replace(/\p{Cc}/gu, " ").replace(/\p{Cs}/gu, "").trim()
+  return Array.from(clean).slice(0, max).join("")
 }
 
 export function hasUsablePhone(phone: string): boolean {
