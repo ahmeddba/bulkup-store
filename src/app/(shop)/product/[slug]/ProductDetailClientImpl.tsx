@@ -194,7 +194,7 @@ export default function ProductDetailClientImpl({
           </div>
 
           <div className="text-center text-xs font-semibold text-white/55">
-            La commande est passée via WhatsApp. Aucune connexion requise.
+            Commandez directement sur le site, sans créer de compte.
           </div>
         </div>
 

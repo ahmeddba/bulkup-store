@@ -1,25 +1,39 @@
 "use client"
 
 import { useMemo, useState } from "react"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Button } from "@/components/ui/button"
 import { MapPin, Phone, User, Crosshair } from "lucide-react"
-import { readCart } from "@/lib/cart"
-import { checkoutSession, markCheckoutSubmitted } from "@/lib/checkout/session"
-import { keepUnsavedOrder } from "@/lib/checkout/unsaved-order"
+import { readCart, writeCart } from "@/lib/cart"
+import { checkoutToken, endCheckout } from "@/lib/checkout/session"
+import { storePhone } from "@/lib/store-phone"
+import { OrderConfirmation, type ConfirmedOrder } from "@/components/checkout/OrderConfirmation"
 import { useCheckoutDraft } from "@/components/checkout/useCheckoutDraft"
+
+const NOT_SAVED = "Votre commande n'a pas pu être enregistrée. Vérifiez votre connexion et réessayez."
 
 export function CheckoutForm({ currency = "USD" }: { currency?: string }) {
   const [fullName, setFullName] = useState("")
   const [phone, setPhone] = useState("")
   const [address, setAddress] = useState("")
-  const [sent, setSent] = useState<{ url: string; orderNumber: number | null } | null>(null)
+  const [order, setOrder] = useState<ConfirmedOrder | null>(null)
+  const [dialogOpen, setDialogOpen] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [gpsLoading, setGpsLoading] = useState(false)
   const [gpsError, setGpsError] = useState<string>("")
 
+  const storeContact = storePhone()
   const draft = useCheckoutDraft({ fullName, whatsappNumber: phone, address }, currency)
 
   const canSubmit = useMemo(() => {
@@ -76,53 +90,74 @@ export function CheckoutForm({ currency = "USD" }: { currency?: string }) {
 
   const submit = async () => {
     setBusy(true)
+    setError(null)
     draft.pause()
     try {
       const items = readCart().items
-      const payload = {
-        fullName,
-        whatsappNumber: phone,
-        address,
-      }
-      const { token } = checkoutSession(items, payload)
-      
-      const body = JSON.stringify({ token, items, payload, currency })
-      const response = await fetch('/api/checkout', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body
+      const payload = { fullName, whatsappNumber: phone, address }
+
+      const response = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token: checkoutToken(), items, payload, currency }),
       })
-      
-      if (!response.ok) {
-        const errorData = await response.json()
-        throw new Error(errorData.error || 'Erreur lors de la validation de la commande')
+      const data = await response.json().catch(() => null)
+
+      // 4xx explains what to change in the cart; anything else is our problem.
+      if (response.status >= 400 && response.status < 500 && data?.error) {
+        setError(data.error)
+        return
       }
-      
-      const data = await response.json()
-      if (data.url) {
-        markCheckoutSubmitted(data.token ?? token, items, payload)
-        if (data.orderNumber === null) keepUnsavedOrder(body)
-        setSent({ url: data.url, orderNumber: data.orderNumber })
-        window.open(data.url, "_blank", "noopener,noreferrer")
+      if (!response.ok || typeof data?.orderNumber !== "number") {
+        setError(NOT_SAVED)
+        return
       }
-    } catch (e: unknown) {
-      const msg = e instanceof Error ? e.message : "Erreur inconnue"
-      alert("Erreur: " + msg)
+
+      endCheckout()
+      writeCart({ items: [] })
+      window.dispatchEvent(new Event("bulkup:cart"))
+      setOrder({ orderNumber: data.orderNumber, totalCents: data.totalCents })
+      setDialogOpen(true)
+    } catch {
+      setError(NOT_SAVED)
     } finally {
       draft.resume()
       setBusy(false)
     }
   }
 
+  if (order) {
+    return (
+      <>
+        <Card className="rounded-xl border-border bg-[#23221b] p-6 shadow-xl shadow-black/40 lg:p-8">
+          <h2 className="mb-4 text-xl font-extrabold text-white">Commande confirmée</h2>
+          <OrderConfirmation order={order} />
+        </Card>
+        <AlertDialog open={dialogOpen} onOpenChange={setDialogOpen}>
+          <AlertDialogContent className="max-h-[95vh] w-[calc(100%-2rem)] overflow-y-auto rounded-xl border-border bg-[#23221b]">
+            <AlertDialogHeader>
+              <AlertDialogTitle className="text-2xl font-black text-white">Merci pour votre commande !</AlertDialogTitle>
+              <AlertDialogDescription className="text-white/70">
+                Votre commande est confirmée. Nous vous contacterons pour organiser la livraison.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <OrderConfirmation order={order} />
+            <AlertDialogAction className="h-12 rounded-xl bg-primary font-black text-black hover:bg-[#ffe033]">
+              J&apos;ai noté mon code
+            </AlertDialogAction>
+          </AlertDialogContent>
+        </AlertDialog>
+      </>
+    )
+  }
+
   return (
     <Card className="rounded-xl border-border bg-[#23221b] p-6 shadow-xl shadow-black/40 lg:p-8">
       <div>
         <div className="text-xl font-extrabold text-white">Où livrer ?</div>
-        <div className="mt-1 text-sm font-semibold text-white/55">Nous organiserons la livraison via WhatsApp.</div>
+        <div className="mt-1 text-sm font-semibold text-white/55">Nous vous contacterons pour organiser la livraison.</div>
         <p className="mt-3 text-xs leading-relaxed text-white/55">
-          Vos coordonnées et votre panier sont enregistrés pendant la saisie, même si vous n&apos;envoyez pas la
+          Vos coordonnées et votre panier sont enregistrés pendant la saisie, même si vous ne confirmez pas la
           commande. Nous les utilisons pour traiter votre commande et vous recontacter à son sujet.
         </p>
       </div>
@@ -142,13 +177,13 @@ export function CheckoutForm({ currency = "USD" }: { currency?: string }) {
         </div>
 
         <div className="space-y-2">
-          <Label className="ml-1 text-xs font-extrabold uppercase tracking-wider text-white/55">Numéro WhatsApp</Label>
+          <Label className="ml-1 text-xs font-extrabold uppercase tracking-wider text-white/55">Numéro de téléphone</Label>
           <div className="relative">
             <Phone className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/45" />
             <Input
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              placeholder="+33 6 12 34 56 78"
+              placeholder="ex. 20 123 456"
               className="h-12 bg-[#181711] pl-10 text-white placeholder:text-white/30 focus-visible:ring-primary"
             />
           </div>
@@ -197,7 +232,7 @@ export function CheckoutForm({ currency = "USD" }: { currency?: string }) {
             </div>
           )}
           {!address.includes('google.com/maps') && !gpsError && (
-            <div className="ml-1 text-xs italic text-white/45">* Nous confirmerons l&apos;emplacement exact par chat.</div>
+            <div className="ml-1 text-xs italic text-white/45">* Nous confirmerons l&apos;emplacement exact avec vous.</div>
           )}
         </div>
 
@@ -214,27 +249,21 @@ export function CheckoutForm({ currency = "USD" }: { currency?: string }) {
           disabled={!canSubmit || busy}
           className="h-14 w-full rounded-xl bg-primary text-lg font-black text-black shadow-glow-yellow hover:bg-[#ffe033] press"
         >
-          Envoyer la Commande via WhatsApp
+          {busy ? "Enregistrement…" : "Confirmer la commande"}
         </Button>
 
-        {/* Some browsers block the new WhatsApp tab, so always offer a link. */}
-        {sent && (
-          <div role="status" className="rounded-lg border border-primary/30 bg-primary/5 p-4 text-sm text-white">
-            <p className="font-bold">
-              {sent.orderNumber !== null ? `Commande n° ${sent.orderNumber} enregistrée.` : "Votre commande est prête."}
-            </p>
-            <p className="mt-1 text-white/70">
-              Si WhatsApp ne s&apos;est pas ouvert,{" "}
-              <a
-                href={sent.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-semibold text-primary underline underline-offset-4"
-              >
-                ouvrez-le ici
-              </a>{" "}
-              et envoyez-nous le message.
-            </p>
+        {error && (
+          <div role="alert" className="rounded-lg border border-red-400/40 bg-red-400/10 p-4 text-sm text-white">
+            <p className="font-semibold">{error}</p>
+            {error === NOT_SAVED && storeContact && (
+              <p className="mt-1 text-white/70">
+                Si le problème continue, commandez par téléphone au{" "}
+                <a href={storeContact.href} className="font-semibold text-primary underline underline-offset-4">
+                  {storeContact.label}
+                </a>
+                .
+              </p>
+            )}
           </div>
         )}
       </div>

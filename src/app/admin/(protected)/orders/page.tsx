@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input"
 import { requireOwner } from "@/lib/admin/auth"
 import { ORDER_STATUSES } from "@/lib/admin/order-status"
 import { ORDERS_PER_PAGE, formatDate, listOrders, maybeStillTyping } from "@/lib/admin/orders"
+import { orderCode } from "@/lib/order-code"
 import { cn, formatTND } from "@/lib/utils"
 
 type SearchParams = Record<string, string | string[] | undefined>
@@ -58,7 +59,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
           type="search"
           defaultValue={q}
           aria-label="Rechercher une commande"
-          placeholder="Nom, téléphone ou n° de commande"
+          placeholder="Nom, téléphone ou code"
           className="h-10"
         />
         <Button type="submit" className="h-10 text-black">
@@ -76,7 +77,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
             <li key={order.id} className="flex flex-wrap items-center gap-x-6 gap-y-3 p-4 hover:bg-white/5">
               <Link href={`/admin/orders/${order.id}`} className="min-w-0 flex-1 basis-64">
                 <div className="font-bold text-white">
-                  <span className="text-white/60">#{order.order_number}</span> {order.customer_name ?? "Sans nom"}
+                  <span className="text-white/60">{orderCode(order.order_number)}</span> {order.customer_name ?? "Sans nom"}
                 </div>
                 <div className="mt-1 text-sm text-white/60">
                   {order.customer_phone} · {formatDate(order.last_activity_at)}

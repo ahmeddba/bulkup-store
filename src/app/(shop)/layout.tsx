@@ -1,4 +1,3 @@
-import { UnsavedOrderSync } from "@/components/checkout/UnsavedOrderSync"
 import { Header } from "@/components/header/Header"
 import { PromoBanner } from "@/components/header/PromoBanner"
 import { StoreLocationMap } from "@/components/home/StoreLocationMap"
@@ -11,7 +10,6 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
       <Header />
       <main className="min-h-[calc(100vh-64px)]">{children}</main>
       <StickyCartBar currency="TND" />
-      <UnsavedOrderSync />
       <footer className="mt-10 border-t border-border bg-[#13120d] py-10">
         <div className="container">
           <div className="grid grid-cols-1 gap-8 md:grid-cols-2">

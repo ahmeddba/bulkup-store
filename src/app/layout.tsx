@@ -11,7 +11,7 @@ const lexend = Lexend({
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
   title: "Bulkup Store - Suppléments Premium pour Athlètes",
-  description: "Suppléments premium de haute qualité pour athlètes. Protéines, créatine, pré-entraînement et plus. Livraison rapide via WhatsApp - aucun compte requis.",
+  description: "Suppléments premium de haute qualité pour athlètes. Protéines, créatine, pré-entraînement et plus. Livraison rapide - aucun compte requis.",
   keywords: ["suppléments", "protéines", "créatine", "pré-entraînement", "nutrition sportive", "musculation", "fitness"],
   authors: [{ name: "Bulkup Store" }],
   creator: "Bulkup Store",
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     url: "https://bulkup-store.com",
     siteName: "Bulkup Store",
     title: "Bulkup Store - Suppléments Premium pour Athlètes",
-    description: "Suppléments premium de haute qualité pour athlètes. Protéines, créatine, pré-entraînement et plus. Livraison rapide via WhatsApp.",
+    description: "Suppléments premium de haute qualité pour athlètes. Protéines, créatine, pré-entraînement et plus. Livraison rapide.",
     images: [
       {
         url: "/logoblack.png",
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Bulkup Store - Suppléments Premium pour Athlètes",
-    description: "Suppléments premium de haute qualité pour athlètes. Livraison rapide via WhatsApp - aucun compte requis.",
+    description: "Suppléments premium de haute qualité pour athlètes. Livraison rapide - aucun compte requis.",
     images: ["/logoblack.png"],
   },
   robots: {

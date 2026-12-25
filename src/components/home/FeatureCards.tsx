@@ -5,7 +5,7 @@ const items = [
   {
     icon: Truck,
     title: "Livraison Rapide",
-    desc: "Expédition le jour même pour les commandes locales via WhatsApp.",
+    desc: "Expédition le jour même pour les commandes locales.",
   },
   {
     icon: BadgeCheck,
