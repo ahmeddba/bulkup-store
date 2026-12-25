@@ -163,6 +163,22 @@ export function CheckoutForm({ currency = "USD" }: { currency?: string }) {
       </div>
 
       <div className="mt-6 space-y-5">
+        {/* First, so an abandoned checkout still leaves a number to call. */}
+        <div className="space-y-2">
+          <Label className="ml-1 text-xs font-extrabold uppercase tracking-wider text-white/55">Numéro de téléphone</Label>
+          <div className="relative">
+            <Phone className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/45" />
+            <Input
+              type="tel"
+              autoComplete="tel"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="ex. 20 123 456"
+              className="h-12 bg-[#181711] pl-10 text-white placeholder:text-white/30 focus-visible:ring-primary"
+            />
+          </div>
+        </div>
+
         <div className="space-y-2">
           <Label className="ml-1 text-xs font-extrabold uppercase tracking-wider text-white/55">Nom Complet</Label>
           <div className="relative">
@@ -171,19 +187,6 @@ export function CheckoutForm({ currency = "USD" }: { currency?: string }) {
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               placeholder="ex. Marie Dubois"
-              className="h-12 bg-[#181711] pl-10 text-white placeholder:text-white/30 focus-visible:ring-primary"
-            />
-          </div>
-        </div>
-
-        <div className="space-y-2">
-          <Label className="ml-1 text-xs font-extrabold uppercase tracking-wider text-white/55">Numéro de téléphone</Label>
-          <div className="relative">
-            <Phone className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/45" />
-            <Input
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              placeholder="ex. 20 123 456"
               className="h-12 bg-[#181711] pl-10 text-white placeholder:text-white/30 focus-visible:ring-primary"
             />
           </div>
