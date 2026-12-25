@@ -41,7 +41,7 @@ export function SignInForm() {
           {state.error}
         </p>
       )}
-      <Button type="submit" disabled={pending} className="h-11 w-full font-bold">
+      <Button type="submit" disabled={pending} className="h-11 w-full font-bold text-black">
         {pending ? "Connexion…" : "Se connecter"}
       </Button>
     </form>
