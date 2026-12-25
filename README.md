@@ -64,3 +64,11 @@ migrations were recorded, so they appear only in the test fixture
 
 `supabase/tests/run.sh` applies everything to a throwaway Docker database and
 checks who can read and write what.
+
+## Orders
+
+Checkout saves an `abandoned` order once a phone number is typed, and turns it
+into `new` when the customer presses the order button. This needs one server-only
+variable, `SUPABASE_SECRET_KEY` (Supabase dashboard > Project Settings > API Keys).
+Never give it a `NEXT_PUBLIC_` name. Without it, customers can still order on
+WhatsApp, but nothing is saved and the server logs `ORDER NOT SAVED`.

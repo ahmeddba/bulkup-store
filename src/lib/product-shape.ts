@@ -4,6 +4,7 @@ import type {
   PackItemRow,
 } from "./supabase/queries"
 import { getPackItems } from "./supabase/queries"
+import { discountPercent as computeDiscount } from "./utils"
 import type { SupabaseClient } from "@supabase/supabase-js"
 
 // ============================================================================
@@ -186,9 +187,9 @@ export function shapeProductWithRelations(
       ? Math.round(((retailTotal - defaultPrice) / retailTotal) * 100)
       : 0
   } else {
-    const originalPriceTND = product.original_price > 0 ? product.original_price : defaultPrice
+    const originalPriceTND = product.original_price ? product.original_price : defaultPrice
     calculatedOriginalPrice = originalPriceTND > defaultPrice ? originalPriceTND : defaultPrice
-    discountPercent = product.discount_percent || 0
+    discountPercent = computeDiscount(defaultPrice, calculatedOriginalPrice)
   }
 
   // Parse benefits from text[] array
