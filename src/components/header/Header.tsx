@@ -28,7 +28,7 @@ export function Header() {
     <header className="sticky top-0 z-50 w-full border-b border-white/10 bg-[#0a0a0a]/90 backdrop-blur-md py-4">
       <div className="container flex h-[64px] items-center justify-between">
         <div className="flex items-center gap-3">
-          <Image src="/logo.png" alt="Logo" width={80} height={80} />
+          <Image src="/logo-header.webp" alt="Logo" width={80} height={80} loading="eager" fetchPriority="high" />
         </div>
 
         <NavigationMenu className="hidden lg:block">
